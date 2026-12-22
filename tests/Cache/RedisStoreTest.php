@@ -86,6 +86,7 @@ class RedisStoreTest extends TestCase
                 $e instanceof ConnectionException
                 || $e instanceof \RedisException
                 || $e instanceof \Predis\PredisException
+                || $e instanceof \RuntimeException
             );
         }
     }
@@ -121,6 +122,10 @@ class RedisStoreTest extends TestCase
 
         $this->assertTrue(static::$redisStore->set($this->checksum, $cacheContent));
         $this->assertEquals($cacheContent, static::$redisStore->get($this->checksum));
+        $this->assertGreaterThan(0, static::$redisStore->getRedis()->ttl(static::$redisStore->getPrefix() . $this->checksum));
+
+        static::$redisStore->setTtl(86400);
+        $this->assertTrue(static::$redisStore->set($this->checksum, $cacheContent));
 
         $string   = 'Sherlock Holmes';
         $checksum = '74f02d6da32082463e382f22';
@@ -273,6 +278,7 @@ class RedisStoreTest extends TestCase
 
         $this->assertTrue($store->set($key, $cacheContent));
         $this->assertEquals($cacheContent, $store->get($key));
+        $this->assertGreaterThan(0, $store->getRedis()->ttl($store->getPrefix() . $key));
         $this->assertContains($store->getPrefix() . $key, $store->keys());
         $this->assertTrue($store->delete($key));
         $this->assertNull($store->get($key));
@@ -311,11 +317,36 @@ class RedisStoreTest extends TestCase
 
         $this->assertTrue($store->set($key, $cacheContent));
         $this->assertEquals($cacheContent, $store->get($key));
+        $this->assertGreaterThan(0, $store->getRedis()->ttl($store->getPrefix() . $key));
         $this->assertContains($store->getPrefix() . $key, $store->keys());
         $this->assertTrue($store->delete($key));
         $this->assertNull($store->get($key));
 
         $store->getRedis()->close();
+    }
+
+    /**
+     * @test
+     *
+     * @covers ::getRedis
+     * @covers ::ensurePhpredisConnected
+     */
+    public function it_throws_when_phpredis_cannot_connect(): void
+    {
+        if ( ! extension_loaded('redis')) {
+            $this->markTestSkipped('phpredis is not loaded.');
+        }
+
+        $store = new RedisStore([
+            'host' => '127.0.0.1',
+            'port' => 1,
+            'timeout' => 0.1,
+        ], RedisStore::DRIVER_PHPREDIS);
+
+        $this->expectException(\RuntimeException::class);
+        $this->expectExceptionMessage('Unable to connect to Redis');
+
+        $store->getRedis();
     }
 
     /**

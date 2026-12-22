@@ -110,7 +110,19 @@ class RedisStore extends AbstractCache
 
         $this->ensurePhpredisConnected();
 
-        $status = $this->redis->set($this->getPrefix() . $key, json_encode($contents));
+        $prefixed = $this->getPrefix() . $key;
+        $payload = json_encode($contents);
+        $ttl = $this->getTtl();
+
+        if (self::DRIVER_PHPREDIS === $this->driver) {
+            $status = $ttl > 0
+                ? $this->redis->set($prefixed, $payload, ['ex' => $ttl])
+                : $this->redis->set($prefixed, $payload);
+        } else {
+            $status = $ttl > 0
+                ? $this->redis->set($prefixed, $payload, 'EX', $ttl)
+                : $this->redis->set($prefixed, $payload);
+        }
 
         return $this->statusIsOk($status);
     }
@@ -210,14 +222,38 @@ class RedisStore extends AbstractCache
         $timeout = isset($options['timeout']) ? (float) $options['timeout'] : 0.0;
         $database = (int) ($options['database'] ?? 0);
 
-        $this->redis->connect($host, $port, $timeout);
+        try {
+            $connected = $this->redis->connect($host, $port, $timeout);
+        } catch (\RedisException $e) {
+            throw new RuntimeException('Unable to connect to Redis at ' . $host . ':' . $port . '.', 0, $e);
+        }
+
+        if (true !== $connected) {
+            throw new RuntimeException('Unable to connect to Redis at ' . $host . ':' . $port . '.');
+        }
 
         if ( ! empty($options['password'])) {
-            $this->redis->auth($options['password']);
+            try {
+                $authed = $this->redis->auth($options['password']);
+            } catch (\RedisException $e) {
+                throw new RuntimeException('Redis authentication failed.', 0, $e);
+            }
+
+            if (true !== $authed) {
+                throw new RuntimeException('Redis authentication failed.');
+            }
         }
 
         if (0 !== $database) {
-            $this->redis->select($database);
+            try {
+                $selected = $this->redis->select($database);
+            } catch (\RedisException $e) {
+                throw new RuntimeException('Unable to select Redis database ' . $database . '.', 0, $e);
+            }
+
+            if (true !== $selected) {
+                throw new RuntimeException('Unable to select Redis database ' . $database . '.');
+            }
         }
 
         $this->phpredisConnected = true;
