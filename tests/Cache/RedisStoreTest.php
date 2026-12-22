@@ -40,7 +40,7 @@ class RedisStoreTest extends TestCase
             $connection->getRedis()->ping();
 
             static::$redisStore = $connection;
-        } catch (ConnectionException $e) {
+        } catch (Exception $e) {
             static::$redisStore = false;
         }
 
@@ -82,7 +82,11 @@ class RedisStoreTest extends TestCase
         try {
             $redisStore->getRedis()->ping();
         } catch (Exception $e) {
-            $this->assertInstanceOf(ConnectionException::class, $e);
+            $this->assertTrue(
+                $e instanceof ConnectionException
+                || $e instanceof \RedisException
+                || $e instanceof \Predis\PredisException
+            );
         }
     }
 
@@ -233,7 +237,85 @@ class RedisStoreTest extends TestCase
      */
     public function it_gets_redis_object(): void
     {
-        $this->assertInstanceOf(Client::class, static::$redisStore->getRedis());
+        $redis = static::$redisStore->getRedis();
+
+        $this->assertTrue($redis instanceof \Redis || $redis instanceof Client);
+        $this->assertContains(static::$redisStore->getDriver(), [
+            RedisStore::DRIVER_PHPREDIS,
+            RedisStore::DRIVER_PREDIS,
+        ]);
+    }
+
+    /**
+     * @test
+     *
+     * @covers ::__construct
+     * @covers ::getDriver
+     * @covers ::set
+     * @covers ::get
+     * @covers ::delete
+     * @covers ::keys
+     */
+    public function it_works_with_the_predis_fallback_driver(): void
+    {
+        $store = new RedisStore([
+            'host' => getenv('REDIS_HOST'),
+            'port' => getenv('REDIS_PORT'),
+            'timeout' => getenv('REDIS_TIMEOUT'),
+            'database' => getenv('REDIS_DATABASE'),
+        ], RedisStore::DRIVER_PREDIS);
+
+        $this->assertSame(RedisStore::DRIVER_PREDIS, $store->getDriver());
+        $this->assertInstanceOf(Client::class, $store->getRedis());
+
+        $key = 'predis-fallback-' . $this->checksum;
+        $cacheContent = ['expires_at' => 'Sat, 09 Dec 2017 16:25:51 GMT', 'offset' => 100];
+
+        $this->assertTrue($store->set($key, $cacheContent));
+        $this->assertEquals($cacheContent, $store->get($key));
+        $this->assertContains($store->getPrefix() . $key, $store->keys());
+        $this->assertTrue($store->delete($key));
+        $this->assertNull($store->get($key));
+
+        $store->getRedis()->disconnect();
+    }
+
+    /**
+     * @test
+     *
+     * @covers ::__construct
+     * @covers ::getDriver
+     * @covers ::set
+     * @covers ::get
+     * @covers ::delete
+     * @covers ::keys
+     */
+    public function it_works_with_the_phpredis_driver(): void
+    {
+        if ( ! extension_loaded('redis')) {
+            $this->markTestSkipped('phpredis is not loaded.');
+        }
+
+        $store = new RedisStore([
+            'host' => getenv('REDIS_HOST'),
+            'port' => getenv('REDIS_PORT'),
+            'timeout' => getenv('REDIS_TIMEOUT'),
+            'database' => getenv('REDIS_DATABASE'),
+        ], RedisStore::DRIVER_PHPREDIS);
+
+        $this->assertSame(RedisStore::DRIVER_PHPREDIS, $store->getDriver());
+        $this->assertInstanceOf(\Redis::class, $store->getRedis());
+
+        $key = 'phpredis-' . $this->checksum;
+        $cacheContent = ['expires_at' => 'Sat, 09 Dec 2017 16:25:51 GMT', 'offset' => 100];
+
+        $this->assertTrue($store->set($key, $cacheContent));
+        $this->assertEquals($cacheContent, $store->get($key));
+        $this->assertContains($store->getPrefix() . $key, $store->keys());
+        $this->assertTrue($store->delete($key));
+        $this->assertNull($store->get($key));
+
+        $store->getRedis()->close();
     }
 
     /**
@@ -257,8 +339,13 @@ class RedisStoreTest extends TestCase
         if (false !== static::$redisStore) {
             $redis = static::$redisStore->getRedis();
 
-            $redis->flushall();
-            $redis->disconnect();
+            if ($redis instanceof \Redis) {
+                $redis->flushDB();
+                $redis->close();
+            } else {
+                $redis->flushdb();
+                $redis->disconnect();
+            }
         }
 
         parent::tearDownAfterClass();

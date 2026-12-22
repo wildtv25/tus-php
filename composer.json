@@ -1,6 +1,6 @@
 {
-  "name": "ankitpokhrel/tus-php",
-  "description": "A pure PHP server and client for the tus resumable upload protocol v1.0.0",
+  "name": "emerica/tus-php",
+  "description": "A pure PHP server and client for the tus resumable upload protocol v1.0.0. Fork of ankitpokhrel/tus-php v2.4.0 with Predis 3 support and a phpredis RedisStore.",
   "type": "library",
   "license": "MIT",
   "authors": [
@@ -14,7 +14,7 @@
     "ext-json": "*",
     "guzzlehttp/guzzle": "^7.2",
     "nesbot/carbon": "^2.67 || ^3.0",
-    "predis/predis": "^2.0.3",
+    "predis/predis": "^2.0.3 || ^3.0",
     "ramsey/uuid": "^4.0",
     "symfony/console": "^6.0 || ^7.0",
     "symfony/event-dispatcher": "^6.0 || ^7.0",
@@ -26,6 +26,9 @@
     "friendsofphp/php-cs-fixer": "^3.0",
     "mockery/mockery": "^1.4.2",
     "phpunit/phpunit": "^10.5"
+  },
+  "suggest": {
+    "ext-redis": "Preferred RedisStore backend. Predis is used when the phpredis extension is missing."
   },
   "autoload": {
     "psr-4": {
@@ -50,7 +53,7 @@
   ],
   "extra": {
     "branch-alias": {
-      "dev-main": "2.3-dev"
+      "dev-main": "2.4-dev"
     }
   }
 }

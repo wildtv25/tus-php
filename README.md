@@ -1,22 +1,21 @@
 <h1 align="center">TusPHP</h1>
 
+> **WildTV fork of [ankitpokhrel/tus-php](https://github.com/ankitpokhrel/tus-php) v2.4.0.**
+> Package name: `emerica/tus-php`. PHP namespace stays `TusPhp\`.
+> This release widens `predis/predis` to `^2.0.3 || ^3.0` and rebuilds `RedisStore`
+> on the phpredis extension, with a Predis 2/3 fallback. File and APCu cache
+> adapters are unchanged.
+>
+> Git tag `v2.4.0-wildtv1` marks this WildTV release. Composer cannot parse that
+> tag as a version, so the same commit is also tagged `v2.4.1` for install.
+> Repositories: [Emerica/tus-php](https://github.com/Emerica/tus-php). A
+> `wildtv25/tus-php` mirror is published only when that account is writable.
+
 <p align="center">
-    <a href="https://packagist.org/packages/ankitpokhrel/tus-php">
+    <a href="https://packagist.org/packages/emerica/tus-php">
         <img alt="PHP Version" src="https://img.shields.io/badge/php-8.1%2B-brightgreen.svg?style=flat-square" />
     </a>
-    <a href="https://github.com/ankitpokhrel/tus-php/actions/workflows/ci.yml?query=branch%3Amain+is%3Acompleted">
-        <img alt="Build Status" src="https://img.shields.io/github/actions/workflow/status/ankitpokhrel/tus-php/ci.yml?branch=main&style=flat-square" />
-    </a>
-    <a href="https://scrutinizer-ci.com/g/ankitpokhrel/tus-php">
-        <img alt="Code Coverage" src="https://img.shields.io/scrutinizer/coverage/g/ankitpokhrel/tus-php.svg?style=flat-square" />
-    </a>
-    <a href="https://scrutinizer-ci.com/g/ankitpokhrel/tus-php">
-        <img alt="Scrutinizer Code Quality" src="https://img.shields.io/scrutinizer/g/ankitpokhrel/tus-php.svg?style=flat-square" />
-    </a>
-    <a href="https://packagist.org/packages/ankitpokhrel/tus-php">
-        <img alt="Downloads" src="https://img.shields.io/packagist/dm/ankitpokhrel/tus-php.svg?style=flat-square" />
-    </a>
-    <a href="https://github.com/ankitpokhrel/tus-php/blob/main/LICENSE">
+    <a href="https://github.com/Emerica/tus-php/blob/main/LICENSE">
         <img alt="Software License" src="https://img.shields.io/badge/license-MIT-brightgreen.svg?style=flat-square" />
     </a>
 </p>
@@ -61,14 +60,40 @@ to pause, or by accident in case of a network issue or server outage.
 
 ### Installation
 
-Pull the package via composer.
-```shell
-$ composer require ankitpokhrel/tus-php
+Until this package is on Packagist, point Composer at the GitHub repository:
 
-// Use v1 for php7.1, Symfony 3 or 4.
-
-$ composer require ankitpokhrel/tus-php:^1.2
+```json
+{
+    "repositories": [
+        {
+            "type": "vcs",
+            "url": "https://github.com/Emerica/tus-php"
+        }
+    ],
+    "require": {
+        "emerica/tus-php": "^2.4.1"
+    }
+}
 ```
+
+After Packagist publishes the package:
+
+```shell
+composer require emerica/tus-php:^2.4.1
+```
+
+#### Packagist submission
+
+The repository owner submits this package. Agents do not hold Packagist credentials.
+
+1. Sign in at [https://packagist.org](https://packagist.org) with the GitHub account that owns `Emerica/tus-php`.
+2. Open [https://packagist.org/packages/submit](https://packagist.org/packages/submit).
+3. Submit `https://github.com/Emerica/tus-php`.
+4. Confirm Packagist reads `"name": "emerica/tus-php"` from `composer.json`.
+5. Enable the GitHub hook so later tags, including `v2.4.1` and `v2.4.0-wildtv1`, update automatically. Packagist will publish `v2.4.1`. It will skip `v2.4.0-wildtv1` because Composer rejects that version string.
+6. After the first successful crawl, `composer require emerica/tus-php:^2.4.1` no longer needs the VCS repository entry.
+
+Keep the `TusPhp\` namespace. Application code that constructs `new \TusPhp\Tus\Server('file')` does not change.
 
 ### Usage
 | ![Basic Tus Architecture](https://cdn-images-1.medium.com/max/2000/1*N4JhqeXJgWA1Z7pc6_5T_A.png "Basic Tus Architecture") |
