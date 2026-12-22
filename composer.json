@@ -1,5 +1,5 @@
 {
-  "name": "emerica/tus-php",
+  "name": "wildtv25/tus-php",
   "description": "A pure PHP server and client for the tus resumable upload protocol v1.0.0. Fork of ankitpokhrel/tus-php v2.4.0 with Predis 3 support and a phpredis RedisStore.",
   "type": "library",
   "license": "MIT",

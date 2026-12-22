@@ -1,21 +1,20 @@
 <h1 align="center">TusPHP</h1>
 
 > **WildTV fork of [ankitpokhrel/tus-php](https://github.com/ankitpokhrel/tus-php) v2.4.0.**
-> Package name: `emerica/tus-php`. PHP namespace stays `TusPhp\`.
+> Package name: `wildtv25/tus-php`. PHP namespace stays `TusPhp\`.
 > This release widens `predis/predis` to `^2.0.3 || ^3.0` and rebuilds `RedisStore`
 > on the phpredis extension, with a Predis 2/3 fallback. File and APCu cache
 > adapters are unchanged.
 >
 > Git tag `v2.4.0-wildtv1` marks this WildTV release. Composer cannot parse that
-> tag as a version, so the same commit is also tagged `v2.4.1` for install.
-> Repositories: [Emerica/tus-php](https://github.com/Emerica/tus-php). A
-> `wildtv25/tus-php` mirror is published only when that account is writable.
+> tag as a version, so install uses a numeric tag on the same line.
+> Repository: [wildtv25/tus-php](https://github.com/wildtv25/tus-php).
 
 <p align="center">
-    <a href="https://packagist.org/packages/emerica/tus-php">
+    <a href="https://packagist.org/packages/wildtv25/tus-php">
         <img alt="PHP Version" src="https://img.shields.io/badge/php-8.1%2B-brightgreen.svg?style=flat-square" />
     </a>
-    <a href="https://github.com/Emerica/tus-php/blob/main/LICENSE">
+    <a href="https://github.com/wildtv25/tus-php/blob/main/LICENSE">
         <img alt="Software License" src="https://img.shields.io/badge/license-MIT-brightgreen.svg?style=flat-square" />
     </a>
 </p>
@@ -67,11 +66,11 @@ Until this package is on Packagist, point Composer at the GitHub repository:
     "repositories": [
         {
             "type": "vcs",
-            "url": "https://github.com/Emerica/tus-php"
+            "url": "https://github.com/wildtv25/tus-php"
         }
     ],
     "require": {
-        "emerica/tus-php": "^2.4.1"
+        "wildtv25/tus-php": "^2.4.2"
     }
 }
 ```
@@ -79,19 +78,19 @@ Until this package is on Packagist, point Composer at the GitHub repository:
 After Packagist publishes the package:
 
 ```shell
-composer require emerica/tus-php:^2.4.1
+composer require wildtv25/tus-php:^2.4.2
 ```
 
 #### Packagist submission
 
 The repository owner submits this package. Agents do not hold Packagist credentials.
 
-1. Sign in at [https://packagist.org](https://packagist.org) with the GitHub account that owns `Emerica/tus-php`.
+1. Sign in at [https://packagist.org](https://packagist.org) with the GitHub account that owns `wildtv25/tus-php`.
 2. Open [https://packagist.org/packages/submit](https://packagist.org/packages/submit).
-3. Submit `https://github.com/Emerica/tus-php`.
-4. Confirm Packagist reads `"name": "emerica/tus-php"` from `composer.json`.
-5. Enable the GitHub hook so later tags, including `v2.4.1` and `v2.4.0-wildtv1`, update automatically. Packagist will publish `v2.4.1`. It will skip `v2.4.0-wildtv1` because Composer rejects that version string.
-6. After the first successful crawl, `composer require emerica/tus-php:^2.4.1` no longer needs the VCS repository entry.
+3. Submit `https://github.com/wildtv25/tus-php`.
+4. Confirm Packagist reads `"name": "wildtv25/tus-php"` from `composer.json`.
+5. Enable the GitHub hook so later tags, including `v2.4.2` and `v2.4.0-wildtv1`, update automatically. Packagist will publish `v2.4.2`. It will skip `v2.4.0-wildtv1` because Composer rejects that version string.
+6. After the first successful crawl, `composer require wildtv25/tus-php:^2.4.2` no longer needs the VCS repository entry.
 
 Keep the `TusPhp\` namespace. Application code that constructs `new \TusPhp\Tus\Server('file')` does not change.
 
