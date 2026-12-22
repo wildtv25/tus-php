@@ -6,8 +6,7 @@
 > on the phpredis extension, with a Predis 2/3 fallback. File and APCu cache
 > adapters are unchanged.
 >
-> Git tag `v2.4.0-wildtv1` marks this WildTV release. Composer cannot parse that
-> tag as a version, so install uses a numeric tag on the same line.
+> Git tag `v2.4.2` marks this WildTV release.
 > Repository: [wildtv25/tus-php](https://github.com/wildtv25/tus-php).
 
 <p align="center">
@@ -89,7 +88,7 @@ The repository owner submits this package. Agents do not hold Packagist credenti
 2. Open [https://packagist.org/packages/submit](https://packagist.org/packages/submit).
 3. Submit `https://github.com/wildtv25/tus-php`.
 4. Confirm Packagist reads `"name": "wildtv25/tus-php"` from `composer.json`.
-5. Enable the GitHub hook so later tags, including `v2.4.2` and `v2.4.0-wildtv1`, update automatically. Packagist will publish `v2.4.2`. It will skip `v2.4.0-wildtv1` because Composer rejects that version string.
+5. Enable the GitHub hook so later tags, including `v2.4.2`, update automatically.
 6. After the first successful crawl, `composer require wildtv25/tus-php:^2.4.2` no longer needs the VCS repository entry.
 
 Keep the `TusPhp\` namespace. Application code that constructs `new \TusPhp\Tus\Server('file')` does not change.
